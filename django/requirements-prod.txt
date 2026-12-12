@@ -1,5 +1,5 @@
 -r requirements.txt
-supervisor==4.2.5
+supervisor==4.3.0
 gunicorn==23.0.0
 gevent==24.11.1
 greenlet==3.1.1
