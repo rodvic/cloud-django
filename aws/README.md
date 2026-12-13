@@ -8,6 +8,20 @@ Whether you're looking for generative AI, compute power, database storage, conte
 
 - AWS Free Tier FAQs: [AWS Free Tier FAQs](https://aws.amazon.com/free/faqs)
 
+## AWS Free Tier: credit-based model
+
+> Reference: [AWS Free Tier FAQs](https://aws.amazon.com/free/faqs) (checked December 2026)
+
+New AWS accounts no longer receive the previous time-limited free usage allowances (for example 750 hours per month for 12 months). The Free Tier is now credit-based:
+
+- **Credits:** up to $200 for new customers: $100 upon sign-up plus up to $100 more by completing activities in the *Explore AWS* widget within the first 6 months.
+- **Free plan** (default for new accounts): lasts 6 months or until the credits are used, whichever comes first. It is limited to a subset of services and you are not charged. When it ends, the account is suspended and the data is kept for 90 days; after that it is permanently erased unless you upgrade.
+- **Paid plan:** access to all AWS services. Remaining credits are applied to the bills and usage above them is charged at standard rates. You cannot go back to the Free plan.
+- **Always-free services:** more than 30 services keep monthly free usage limits on both plans.
+- Only available to new customers; credits cannot be transferred between accounts.
+
+> NOTE: The per-service "Pricing" sections below describe the allowances of the previous model. Accounts created before the change may still follow it; for new accounts, usage is covered by the credits instead. Check your balance and expiration dates in Billing and Cost Management / Credits.
+
 - Root user sign in: [AWS Management Console](https://aws.amazon.com/console/)
 
 ## Create budget alerts
@@ -18,7 +32,7 @@ You can create budgets to track and take action on your costs and usage. You can
 
 - Billing and Cost Management / Budgets / Create budget
   - Use a template (simplified)
-  - Zero spend budget - Create a budget that notifies you once your spending exceeds $0.01 which is above the AWS Free Tier limits.
+  - Zero spend budget - Create a budget that notifies you once your spending exceeds $0.01. With the credit-based Free Tier, usage is first covered by credits, so also review the remaining credit balance in Billing and Cost Management / Credits.
   - Budget name: `My Zero-Spend Budget`
   - Email recipients: `<EMAIL>`
   - Create budget
@@ -133,7 +147,7 @@ Amazon Elastic Container Registry (ECR) is a fully managed container registry th
 
 > Reference: [Amazon Elastic Container Registry (ECR) Pricing](https://aws.amazon.com/ecr/pricing)
 
-As a new Amazon ECR customer, you get 500 MB per month of storage for your private repositories for one year as part of the AWS Free Tier.
+Under the previous Free Tier model, new Amazon ECR customers got 500 MB per month of private storage for one year. With the credit-based model, ECR usage is charged against your credits (see the [pricing page](https://aws.amazon.com/ecr/pricing) for current rates and eligibility).
 
 ## Create a new repository
 
@@ -360,7 +374,7 @@ Amazon Elastic Compute Cloud (Amazon EC2) provides on-demand, scalable computing
 
 > Reference: [Amazon EC2 Pricing](https://aws.amazon.com/ec2/pricing)
 
-Free tier: In your first year of opening an AWS account, you get 750 hours per month of t2.micro instance usage (or t3.micro where t2.micro isn't available) when used with free tier AMIs, 750 hours per month of public IPv4 address usage, 30 GiB of EBS storage, 2 million I/Os, 1 GB of snapshots, and 100 GB of bandwidth to the internet.
+Free tier: under the previous model, the first 12 months included 750 hours per month of t2.micro (or t3.micro) usage, 750 hours of public IPv4 address usage, 30 GiB of EBS storage, 2 million I/Os, 1 GB of snapshots and 100 GB of bandwidth. With the credit-based model, EC2, EBS, public IPv4 addresses and data transfer are charged against your credits (up to $200 within the first 6 months on the Free plan). Stop or terminate the instance when you finish to avoid consuming credits, and check which instance types are available on the Free plan in the console and on the [pricing page](https://aws.amazon.com/ec2/pricing).
 
 ## Create a key pair
 
@@ -383,11 +397,11 @@ aws ec2 create-key-pair --key-name proupsa-ec2-key-pair --query 'KeyMaterial' --
   - Name and tags
     - Name: `proupsa-ec2`
   - Application and OS images (Amazon Machine Image)
-    - Amazon Machine Image (AMI): `Ubuntu Server 24.04 LTS (HVM), SSD Volume Type` (Free tier eligible)
+    - Amazon Machine Image (AMI): `Ubuntu Server 24.04 LTS (HVM), SSD Volume Type` (Free tier eligible, covered by credits)
     - Architecture: `64-bit (x86)`
     - Username: `ubuntu`
   - Instance Type
-    - t2.micro (Free tier eligible)
+    - t2.micro (Free tier eligible; if the console marks another type, such as t3.micro, as eligible for your account, use that one)
   - Key pair (login):
     - Key pair name - required: `proupsa-ec2-key-pair`
   - Network settings
@@ -397,7 +411,7 @@ aws ec2 create-key-pair --key-name proupsa-ec2-key-pair --query 'KeyMaterial' --
     - Firewall (security group):
       - Select existing security group: `sg-02419826b750cd98a` (default)
   - Configure storage
-    - Root volume size: `8 GiB` (Free tier eligible customers can get up to 30 GB of EBS General Purpose (SSD) or Magnetic storage
+    - Root volume size: `8 GiB` (EBS storage is charged against your credits; under the previous model, eligible customers got up to 30 GB of EBS General Purpose (SSD) or Magnetic storage)
   - Summary
     - Number of instances: `1`
     - Launch instance
@@ -503,7 +517,7 @@ Amazon Simple Storage Service (Amazon S3) is an object storage service that offe
 
 > Reference: [Amazon S3 Pricing](https://aws.amazon.com/s3/pricing)
 
-As part of the AWS Free Tier, you can get started with Amazon S3 for free. Upon sign-up, new AWS customers receive 5GB of Amazon S3 storage in the S3 Standard storage class; 20,000 GET Requests; 2,000 PUT, COPY, POST, or LIST Requests; and 100 GB of Data Transfer Out each month.
+Under the previous Free Tier model, new customers received 5 GB of S3 Standard storage, 20,000 GET requests, 2,000 PUT, COPY, POST or LIST requests and 100 GB of data transfer out each month. With the credit-based model, S3 usage is covered by your credits (up to $200 within the first 6 months on the Free plan); see the [pricing page](https://aws.amazon.com/s3/pricing) for current rates.
 
 ## Create a bucket
 
@@ -651,7 +665,7 @@ Amazon Relational Database Service (Amazon RDS) is a web service that makes it e
 
 > Reference: [Amazon RDS Pricing](https://aws.amazon.com/rds/pricing)
 
-As part of the AWS Free Tier, new AWS customers can get started with Amazon RDS for free.  Amazon RDS Free Tier includes the following each month for one year:
+With the credit-based Free Tier, Amazon RDS usage is charged against your credits (up to $200 within the first 6 months on the Free plan); availability of the `Free tier` template and eligible instance classes depends on your account and plan. The previous model included the following each month for one year:
 
 - Amazon RDS usage per month: 750 hours on select Single-AZ Instance databases. Usage is aggregated across instance types if using more than one instance. (Available engines: MySQL, MariaDB, PostgreSQL, or SQL Server – SQL Server Express Edition only.)
 - General Purpose SSD (gp2) storage per month: 20 GB
@@ -685,7 +699,7 @@ aws rds create-db-subnet-group --db-subnet-group-name proupsa-subnet-group --db-
     - Engine version: `MySQL 8.0.40`
     - Enable RDS Extended Support: `No`
   - Templates
-    - Use case: `Free tier`
+    - Use case: `Free tier` (or `Dev/Test` if the template is not available on your plan)
   - Availability and durability
     - Single-AZ DB instance deployment (1 instance)
   - Settings
