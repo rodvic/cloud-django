@@ -4,6 +4,23 @@
 
 > Reference: [Install the gcloud CLI](https://cloud.google.com/sdk/docs/install)
 
+## Google Cloud Free Program
+
+> Reference: [Free cloud features and trial offer](https://docs.cloud.google.com/free/docs/free-cloud-features) (checked December 2026)
+
+- **Free Trial:** $300 in Welcome credit, valid for 90 days. A valid payment method is required (temporary authorization hold of $0.00 to $1.00, not a charge) and it is only available to users who have never paid for Google Cloud, Google Maps Platform or Firebase. While on the trial you cannot add GPUs, create Windows Server VMs or request quota increases.
+- **When the trial ends:** if you do not upgrade to a paid billing account, the billing account is closed and its projects and resources are stopped. After a 30-day grace period without upgrading, the resources are permanently deleted. Upgrading keeps the remaining credit (valid until the 90 days end) and unlocks all products.
+- **Free Tier (no end date):** monthly limits per billing account that do not roll over. Google can change them with 30 days' notice. Examples used in this guide:
+  - Compute Engine: 1 non-preemptible `e2-micro` VM in `us-west1`, `us-central1` or `us-east1`, 30 GB-months of standard persistent disk.
+  - Cloud Storage: 5 GB-months of regional storage (US regions only).
+  - Cloud Run: 2 million requests, 360,000 GB-seconds of memory and 180,000 vCPU-seconds.
+  - Artifact Registry: 0.5 GB of storage.
+  - GKE: one free Autopilot or zonal cluster (covers only the cluster management fee).
+
+> WARNING: This guide uses `europe-southwest1`, which is not one of the Compute Engine Free Tier regions. VM usage there is charged against the trial credit or billed on a paid account.
+
+The list is partial; see the full table of Free Tier usage limits in the reference above.
+
 ## Installing the Google Cloud CLI Docker image
 
 > Reference: [Installing the Google Cloud CLI Docker image](https://cloud.google.com/sdk/docs/downloads-docker)

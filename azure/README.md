@@ -2,6 +2,19 @@
 
 # Azure services
 
+> Reference: [Azure free account](https://azure.microsoft.com/en-us/free)
+
+## Azure free account
+
+New customers get (checked December 2026):
+
+- **$200 credit** to use on Azure services **within 30 days**. After 30 days or once the credit is used, whichever comes first, you must move to pay-as-you-go to keep using services; otherwise the account and its services are disabled. If you upgrade before day 30, the unused credit remains available for the full 30 days.
+- **12 months of free monthly amounts** of 20+ services (new customers only, and you must move to pay-as-you-go within the first 30 days to keep receiving them). Examples: 750 hours each of B1s, B2pts v2 and B2ats v2 burstable VMs; 750 hours of Azure Database for MySQL or PostgreSQL Flexible Server (Burstable B1MS, 32 GB storage); 1 Standard Azure Container Registry (100 GB storage); 5 GB of Cloud Shell storage.
+- **Always-free services** (65+), with monthly limits. Examples: Azure Functions (1 million requests), Azure Container Apps (2 million requests), App Service (up to 10 web or API apps), Azure DevOps (5 users).
+- The credit cannot be used for Azure Marketplace purchases or Spot virtual machines. The offer is not available in every country.
+
+The lists above are partial; see the [full list of free services](https://azure.microsoft.com/en-us/pricing/free-services) and the offer terms for the exact limits.
+
 > NOTE: you can use an azurecli client in docker for az commands:
 
 ```bash
