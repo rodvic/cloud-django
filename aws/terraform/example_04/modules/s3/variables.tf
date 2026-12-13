@@ -1,17 +1,17 @@
 variable "bucket" { type = string }
 variable "force_destroy" {
-  type = bool
+  type    = bool
   default = false
 }
 variable "versioning" {
-  type = bool
+  type    = bool
   default = false
 }
 variable "sse_algorithm" {
-  type = string
+  type    = string
   default = "AES256"
 }
 variable "tags" {
-  type = map(string)
+  type    = map(string)
   default = {}
 }

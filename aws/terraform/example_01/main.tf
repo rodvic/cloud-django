@@ -24,7 +24,7 @@ resource "aws_s3_bucket" "bucket_01" {
 
   tags = {
     Environment = "example_01"
-    Name        = "proupsa-example-01"
+    Name        = var.s3_bucket_name
   }
 }
 

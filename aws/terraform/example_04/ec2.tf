@@ -18,19 +18,19 @@ resource "local_file" "ssh-key" {
 }
 
 module "ec2" {
-  source                        = "./modules/ec2_instance"
-  ami                           = "ami-03fd334507439f4d1"
-  instance_type                 = "t2.micro"
-  key_name                      = aws_key_pair.ec2-key-pair.key_name
-  subnet_id                     = module.public_subnets.subnet_ids[0] # Using public subnet
-  associate_public_ip_address   = true
-  security_group_ids            = [aws_security_group.ec2.id]
+  source                      = "./modules/ec2_instance"
+  ami                         = "ami-03fd334507439f4d1"
+  instance_type               = "t2.micro"
+  key_name                    = aws_key_pair.ec2-key-pair.key_name
+  subnet_id                   = module.public_subnets.subnet_ids[0] # Using public subnet
+  associate_public_ip_address = true
+  security_group_ids          = [aws_security_group.ec2.id]
   tags = {
     Environment = "example_04"
     Name        = "example_04_ec2_instance"
   }
-  instance_count                = 1
-  user_data = <<-EOF
+  instance_count = 1
+  user_data      = <<-EOF
     #!/bin/bash
     apt-get update
     apt-get install -y docker.io

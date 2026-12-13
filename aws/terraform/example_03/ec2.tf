@@ -18,16 +18,16 @@ resource "local_file" "ssh-key" {
 }
 
 module "ec2" {
-  source                        = "./modules/ec2_instance"
-  ami                           = "ami-03fd334507439f4d1"
-  instance_type                 = "t2.micro"
-  key_name                      = aws_key_pair.ec2-key-pair.key_name
-  subnet_id                     = module.subnets.subnet_ids[0] # Using the first subnet for the instance
-  associate_public_ip_address   = true
-  security_group_ids            = [module.vpc.default_security_group_id]
+  source                      = "./modules/ec2_instance"
+  ami                         = "ami-03fd334507439f4d1"
+  instance_type               = "t2.micro"
+  key_name                    = aws_key_pair.ec2-key-pair.key_name
+  subnet_id                   = module.subnets.subnet_ids[0] # Using the first subnet for the instance
+  associate_public_ip_address = true
+  security_group_ids          = [module.vpc.default_security_group_id]
   tags = {
     Environment = "example_03"
     Name        = "example_03_ec2_instance"
   }
-  instance_count                = 1
+  instance_count = 1
 }

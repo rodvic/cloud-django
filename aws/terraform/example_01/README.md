@@ -6,7 +6,9 @@ This example demonstrates how to create an S3 bucket using Terraform.
 
 ## Prerequisites
 
-- Run docker container with Terraform builded from aws/terraform directory: [docker build and run instructions](../README.md)
+- Run the Docker container with Terraform built from the aws/terraform directory: [docker build and run instructions](../README.md)
+- AWS credentials passed to the container as environment variables (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`). Without them, `plan` and `apply` fail.
+- The AWS region is set in `main.tf` (`eu-west-1`).
 
 ```bash
 cd example_01
@@ -18,6 +20,14 @@ Before running the Terraform commands, ensure you have initialized the Terraform
 
 ```bash
 terraform init
+```
+
+## Terraform Format
+
+To format the Terraform configuration files, run the following command. This ensures that the code is properly formatted according to Terraform's style conventions.
+
+```bash
+terraform fmt
 ```
 
 ## Terraform Validation
@@ -36,7 +46,7 @@ Success! The configuration is valid.
 
 ### Validation Warnings
 
-If there are any error or warning in the configuration, the output will indicate what needs to be fixed. For example:
+If there are any errors or warnings in the configuration, the output will indicate what needs to be fixed. The following example is hypothetical: it is not the content of `main.tf`, and it only shows how a deprecation warning looks.
 
 - aws_s3_bucket section with a deprecated argument:
 
@@ -62,23 +72,28 @@ resource "aws_s3_bucket" "example_01" {
 Success! The configuration is valid, but there were some validation warnings as shown above.
 ```
 
-## Terraform Format
+## Bucket Name Variable
 
-To format the Terraform configuration files, run the following command. This ensures that the code is properly formatted according to Terraform's style conventions.
+S3 bucket names must be globally unique. Therefore, set the bucket name using an environment variable with a timestamp.
 
 ```bash
-terraform fmt
+export TF_VAR_s3_bucket_name="proupsa-example-01-$(date +%Y%m%d%H%M%S)"
 ```
+
+> Keep the same terminal session until `terraform destroy`. If you open a new session, Terraform prompts for the value. If you repeat the `export`, the timestamp changes and the plan proposes a different bucket. To reuse the original name, take it from `terraform output s3_bucket_name`.
 
 ## Terraform Plan
 
 To see what changes Terraform will make to your AWS environment, run the following command. This generates an execution plan without making any changes.
 
-> S3 bucket names must be globally unique. Therefore, we set the bucket name using an environment variable with a timestamp to ensure uniqueness.
+```bash
+terraform plan
+```
+
+- Expected summary at the end of the output:
 
 ```bash
-export TF_VAR_s3_bucket_name="proupsa-example-01-$(date +%Y%m%d%H%M%S)"
-terraform plan
+Plan: 1 to add, 0 to change, 0 to destroy.
 ```
 
 ## Terraform Apply
@@ -95,7 +110,25 @@ terraform apply
 terraform apply -auto-approve
 ```
 
+- Expected output:
+
+```bash
+Apply complete! Resources: 1 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+s3_bucket_name = "proupsa-example-01-<timestamp>"
+```
+
+- Verify that the bucket exists:
+
+```bash
+aws s3 ls | grep proupsa-example-01
+```
+
 ## Terraform State
+
+Terraform stores the state locally in `terraform.tfstate`, which is ignored by git. Do not delete this file before running `terraform destroy`: Terraform would lose track of the bucket and could not remove it.
 
 To view the current state of the resources managed by Terraform, you can use the following command. This will show you the resources that have been created and their current status.
 

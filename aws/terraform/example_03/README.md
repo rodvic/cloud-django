@@ -1,6 +1,6 @@
 # Example 03 - Create Networking Resources and EC2 Instance with modules
 
-This example demonstrates how to create networking resources such as VPC, subnets, internet gateway, and route tables using Terraform, along with an EC2 instance using modules.
+This example demonstrates how to create networking resources such as VPC, subnets, internet gateway, and route tables using Terraform modules, along with an SSH key pair and an EC2 instance.
 
 ## Infrastructure Diagram
 
@@ -12,13 +12,16 @@ The diagram shows the complete AWS infrastructure including:
 - Three subnets across different availability zones (eu-west-1a, eu-west-1b, eu-west-1c)
 - Internet Gateway for external connectivity
 - Default Route Table with internet route (0.0.0.0/0 → IGW)
-- Security Group with SSH access (port 22)
+- Inbound SSH rule (port 22, open to 0.0.0.0/0) added to the default Security Group of the VPC
 - EC2 instance (t2.micro) in subnet_01 with public IP enabled
-- RSA key pair for SSH authentication
+- RSA key pair for SSH authentication. The private key is saved locally as `ec2_key.pem`
+- AMI `ami-03fd334507439f4d1` (eu-west-1), used with the `ubuntu` user. AMI IDs are region-specific and can be deprecated over time
 
 ## Prerequisites
 
-- Run docker container with Terraform builded from aws/terraform directory: [docker build and run instructions](../README.md)
+- Run the Docker container with Terraform built from the aws/terraform directory: [docker build and run instructions](../README.md)
+- AWS credentials passed to the container as environment variables (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`). Without them, `plan` and `apply` fail.
+- Costs: with the credit-based Free Tier, the EC2 instance, its public IPv4 address and its EBS volume are charged against your credits (accounts created before the change may follow the previous 12-month model). Check which instance types your plan allows and your remaining credit balance in the console. Run `terraform destroy` when you finish.
 
 ```bash
 cd example_03
@@ -26,10 +29,19 @@ cd example_03
 
 ## Terraform Initialization
 
-Before running the Terraform commands, ensure you have initialized the Terraform configuration. This step downloads the necessary provider plugins.
+Before running the Terraform commands, ensure you have initialized the Terraform configuration. This step downloads the necessary provider plugins (`aws`, `tls` and `local`).
 
 ```bash
 terraform init
+```
+
+## Terraform Format and Validation
+
+Format the configuration files (including the modules) and check that the configuration is valid:
+
+```bash
+terraform fmt -recursive
+terraform validate
 ```
 
 ## Terraform Plan
@@ -42,27 +54,59 @@ To see what changes Terraform will make to your AWS environment, run the followi
 terraform plan -out=tfplan
 ```
 
+- Expected summary at the end of the output:
+
+```bash
+Plan: 11 to add, 0 to change, 0 to destroy.
+```
+
 ## Terraform Apply
 
-To apply the changes defined in your Terraform configuration, run the following command. This will create the networking resources in your AWS account.
+To apply the changes defined in your Terraform configuration, run the following command. This will create the networking resources, the key pair and the EC2 instance in your AWS account.
 
-> After running this command, Terraform will prompt you to confirm the changes. Type `yes` to proceed.
+> A saved plan is applied without asking for confirmation, because the plan was already reviewed in the previous step.
 
 ```bash
 terraform apply tfplan
 ```
 
-## SSH conection to EC2 Instance
-
-To connect to the EC2 instance created by Terraform, you need to use SSH. A key pair is generated during the Terraform apply process, and you can use it to connect to the instance.
+- Expected output:
 
 ```bash
-ssh -i ec2_key.pem ubuntu@<EC2_INSTANCE_PUBLIC_IP>
+Apply complete! Resources: 11 added, 0 changed, 0 destroyed.
 ```
+
+> Terraform stores the private key in plain text in `terraform.tfstate` and in `ec2_key.pem`. Both files are ignored by git. Do not share them or commit them.
+
+## SSH Connection to EC2 Instance
+
+To connect to the EC2 instance created by Terraform, you need to use SSH. A key pair is generated during the Terraform apply process, and the private key is saved in `ec2_key.pem` in this directory.
+
+1. Get the public IP of the instance. The output is a list because the EC2 module uses `count`:
+
+   ```bash
+   terraform output -json ec2_instance_public_ip
+   ```
+
+   ```bash
+   [
+     "<EC2_INSTANCE_PUBLIC_IP>"
+   ]
+   ```
+
+2. Connect with the key and the user of the AMI:
+
+   ```bash
+   ssh -i ec2_key.pem ubuntu@<EC2_INSTANCE_PUBLIC_IP>
+   ```
+
+> The instance can take a minute to accept connections after `apply`. The first time, SSH asks you to confirm the host fingerprint: type `yes`.
+>
+> The SSH rule is open to the whole internet (`0.0.0.0/0`). In a real environment, restrict it to your own IP address.
 
 ## Terraform Destroy
 
-To clean up and remove all the resources created by Terraform, you can run the destroy command. This will delete all the resources defined in your Terraform configuration.
+To clean up and remove all the resources created by Terraform, you can run the destroy command. This will delete all the resources defined in your Terraform configuration, including the local `ec2_key.pem` file.
 
 ```bash
 terraform destroy

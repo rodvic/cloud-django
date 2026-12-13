@@ -1,7 +1,7 @@
 resource "aws_s3_bucket" "this" {
-  bucket = var.bucket
+  bucket        = var.bucket
   force_destroy = var.force_destroy
-  tags = var.tags
+  tags          = var.tags
 }
 
 resource "aws_s3_bucket_versioning" "this" {

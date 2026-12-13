@@ -6,10 +6,10 @@ variable "associate_public_ip_address" { type = bool }
 variable "security_group_ids" { type = list(string) }
 variable "tags" { type = map(string) }
 variable "instance_count" {
-  type = number
+  type    = number
   default = 1
 }
 variable "user_data" {
-  type = string
+  type    = string
   default = ""
 }

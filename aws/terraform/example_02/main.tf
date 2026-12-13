@@ -58,7 +58,7 @@ resource "aws_subnet" "subnet_03" {
 
   tags = {
     Environment = "example_02"
-    Name        = "example_02_subnet_02"
+    Name        = "example_02_subnet_03"
   }
 }
 
