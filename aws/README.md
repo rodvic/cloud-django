@@ -1,7 +1,7 @@
-> Build django docker image: [Django build](../django/README.md)
-
 # Amazon Web Services (AWS)
 
+> Build django docker image: [Django build](../django/README.md)
+>
 > Reference: [AWS Free Tier](https://aws.amazon.com/free)
 
 Whether you're looking for generative AI, compute power, database storage, content delivery, or other functionality, AWS has the services to help you build sophisticated applications with increased flexibility, scalability, and reliability.

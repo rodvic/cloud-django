@@ -1,7 +1,7 @@
-> Build django docker image: [Django build](../django/README.md)
-
 # Azure services
 
+> Build django docker image: [Django build](../django/README.md)
+>
 > Reference: [Azure free account](https://azure.microsoft.com/en-us/free)
 
 ## Azure free account
@@ -21,31 +21,31 @@ The lists above are partial; see the [full list of free services](https://azure.
 docker run --rm -it mcr.microsoft.com/azure-cli bash
 ```
 
-# Azure Active Directory
+## Azure Active Directory
 
-> Reference: https://azure.microsoft.com/en-us/products/active-directory/
+> Reference: <https://azure.microsoft.com/en-us/products/active-directory/>
 
 - Secure your environment with multicloud identity and access management
 
-## App registrations
+### App registrations
 
 - New app
 - Certificates & secrets | New client secret
-  * Get AZURE_TENANT_ID - Directory (tenant) ID
-  * Get AZURE_CLIENT_ID - Application (client) ID
-  * Get AZURE_CLIENT_SECRET - Client secret
+  - Get AZURE_TENANT_ID - Directory (tenant) ID
+  - Get AZURE_CLIENT_ID - Application (client) ID
+  - Get AZURE_CLIENT_SECRET - Client secret
 
-# Subscriptions
+## Subscriptions
 
 - Get AZURE_SUBSCRIPTION_ID - Subscription ID
 
-## Access control (IAM)
+### Access control (IAM)
 
 - Assign permissions (roles) to user/app on a subscription
 
-## Resource providers
+### Resource providers
 
-## azurecli login commands
+### azurecli login commands
 
 ```bash
 # AZ login with user/password
@@ -62,9 +62,9 @@ az account show
 az account set -s <AZURE_SUBSCRIPTION_ID>
 ```
 
-# Resource group
+## Resource group
 
-## Create
+### Create
 
 - Name: pro-upsa-acr
 - Location: northeurope
@@ -77,13 +77,13 @@ az group create -n pro-upsa-acr -l northeurope
 az group list
 ```
 
-# Azure Container Registry
+## Azure Container Registry
 
-> Reference: https://docs.microsoft.com/en-gb/azure/container-registry/container-registry-get-started-docker-cli
+> Reference: <https://docs.microsoft.com/en-gb/azure/container-registry/container-registry-get-started-docker-cli>
 
 - An Azure container registry stores and manages private container images and other artifacts, similar to the way Docker Hub stores public Docker container images.
 
-## Create Container registries
+### Create Container registries
 
 - resource group: pro-upsa-acr
 - name: proupsaacr
@@ -110,7 +110,7 @@ az acr login --name proupsaacr
 docker login proupsaacr.azurecr.io
 ```
 
-## Docker push to registry
+### Docker push to registry
 
 Docker tag:
 
@@ -124,7 +124,7 @@ Docker push:
 docker push proupsaacr.azurecr.io/cloud-django:latest
 ```
 
-# Azure Virtual Machines
+## Azure Virtual Machines
 
 - Username: adminuser
 
@@ -159,7 +159,7 @@ docker run -d -p 8000:8000 proupsaacr.azurecr.io/cloud-django:latest
 
 > Add port 8000 to Network Security Group
 
-## VM create command with ssh-keys
+### VM create command with ssh-keys
 
 ```bash
 # Create VM
@@ -171,24 +171,24 @@ az vm create -n MyVm -g pro-upsa-acr \
 ssh $(whoami)@PUBLICIP
 ```
 
-# Azure Deployment Services
+## Azure Deployment Services
 
-## Container Instances
+### Container Instances
 
-> Reference: https://azure.microsoft.com/en-gb/products/container-instances/#overview
+> Reference: <https://azure.microsoft.com/en-gb/products/container-instances/#overview>
 
 - Easily run containers on Azure without managing servers.
 
-### Deploy from template
+#### Deploy from template
 
-> URL: https://portal.azure.com/#create/Microsoft.Template
+> URL: <https://portal.azure.com/#create/Microsoft.Template>
 
 - file: ./templates/container_service.json
-  * Change <REGISTRY_NAME> and <REGISTRY_PASSWORD> for imageRegistryCredentials
+  - Change <REGISTRY_NAME> and <REGISTRY_PASSWORD> for imageRegistryCredentials
 
-## Azure Kubernetes Service (AKS)
+### Azure Kubernetes Service (AKS)
 
-> Reference: https://azure.microsoft.com/en-gb/products/kubernetes-service/
+> Reference: <https://azure.microsoft.com/en-gb/products/kubernetes-service/>
 
 - Build and scale with managed Kubernetes
 
@@ -222,32 +222,31 @@ kubectl -n upsa get all
 kubectl -n upsa run -it --rm mypod --image=ubuntu:18.04 -- bash
 ```
 
-# Other Azure Services
+## Other Azure Services
 
-## Database Services
+### Database Services
 
-> Reference: https://azure.microsoft.com/en-gb/products/category/databases/
+> Reference: <https://azure.microsoft.com/en-gb/products/category/databases/>
 
 - Azure offers a choice of fully managed relational, NoSQL, and in-memory databases, spanning proprietary and open-source engines, to fit the needs of modern app developers.
 
-## Storage accounts
+### Storage accounts
 
-> Reference: https://learn.microsoft.com/en-us/azure/storage/common/storage-account-overview
+> Reference: <https://learn.microsoft.com/en-us/azure/storage/common/storage-account-overview>
 
 - An Azure storage account contains all of your Azure Storage data objects, including blobs, file shares, queues, tables, and disks.
 
-## Azure HDInsight
+### Azure HDInsight
 
-> Reference: https://azure.microsoft.com/en-gb/products/hdinsight/#features
+> Reference: <https://azure.microsoft.com/en-gb/products/hdinsight/#features>
 
 - Provision cloud Hadoop, Spark, R Server, HBase, and Storm clusters
 
-## Databricks
+### Databricks
 
-> Reference: https://azure.microsoft.com/en-gb/products/databricks/
+> Reference: <https://azure.microsoft.com/en-gb/products/databricks/>
 
 - Design AI with Apache Spark™-based analytics
 
-> Tutorial: Query data with notebooks: https://learn.microsoft.com/en-us/azure/databricks/getting-started/quick-start
-
-> Tutorial: ML engineering: https://learn.microsoft.com/en-us/azure/databricks/getting-started/ml-quick-start
+- Tutorial: Query data with notebooks: <https://learn.microsoft.com/en-us/azure/databricks/getting-started/quick-start>
+- Tutorial: ML engineering: <https://learn.microsoft.com/en-us/azure/databricks/getting-started/ml-quick-start>
