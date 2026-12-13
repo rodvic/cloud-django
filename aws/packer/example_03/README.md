@@ -1,12 +1,14 @@
-# Example 03 - Ubuntu with django Docker Image on AWS
+# Example 03 - Ubuntu with Django Docker Image on AWS
 
-This example demonstrates how to create a custom Ubuntu-based with a django Docker image on AWS using Packer.
+This example demonstrates how to create a custom Ubuntu-based AMI with a Django Docker image on AWS using Packer.
 
 > Reference: [Variables](https://developer.hashicorp.com/packer/tutorials/aws-get-started/aws-get-started-variables)
 
 ## Prerequisites
 
-- Run docker container with Terraform, Packer and AWS CLI builded from aws/packer directory: [docker build and run instructions](../README.md)
+- Run the Docker container with Terraform, Packer and AWS CLI built from the aws/packer directory: [docker build and run instructions](../README.md)
+- AWS credentials passed to the container as environment variables (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`). Without them, `packer build` fails.
+- Costs: Packer launches a temporary `t2.micro` EC2 instance during the build (a few minutes), and the resulting AMI keeps an EBS snapshot that is charged until you delete it. With the credit-based Free Tier, both are charged against your credits (accounts created before the change may follow the previous 12-month model). Check your plan and your remaining credit balance in the console, and follow the cleanup section when you finish.
 
 ```bash
 cd example_03
@@ -27,7 +29,7 @@ variable "region" {
 
 ## Add local to template
 
-In this example, we will add a local to specify `cloud_tags` to be used for tagging the AMI.
+In this example, we will add a local to specify `common_tags` to be used for tagging the AMI.
 
 ```hcl
 locals {
@@ -40,12 +42,12 @@ locals {
 
 ## Add data source to template
 
-In this example, we will add a data source to fetch the latest Ubuntu 22.04 AMI ID.
+In this example, we will add a data source to fetch the latest Ubuntu 24.04 AMI ID.
 
 ```hcl
 data "amazon-ami" "ubuntu" {
   filters = {
-    name                = "ubuntu/images/*ubuntu-jammy-22.04-amd64-server-*"
+    name                = "ubuntu/images/*ubuntu-noble-24.04-amd64-server-*"
     root-device-type    = "ebs"
     virtualization-type = "hvm"
   }
@@ -96,7 +98,7 @@ packer fmt .
 
 ## Packer Validation
 
-Validate your template. If Packer detects any invalid configuration, Packer will print out the file name, the error type and line number of the invalid configuration. The example configuration provided above is valid, so Packer will return nothing.
+Validate your template. If Packer detects any invalid configuration, Packer will print out the file name, the error type and line number of the invalid configuration. The template is valid, so Packer will return nothing.
 
 ```bash
 packer validate .
@@ -104,7 +106,9 @@ packer validate .
 
 ## Building the AMI
 
-Build the image with the packer build command. Packer will print output similar to what is shown below.
+Build the image with the packer build command. Packer launches a temporary instance, copies the Django app, builds the Docker image and creates the AMI.
+
+> The AMI name includes `app_version` (`example-03-django-app-<app_version>`). AWS does not allow two AMIs with the same name, so building again with the same version fails. Use a new `app_version`, or deregister the previous AMI first (see the cleanup section). Alternatively, set `force_deregister = true` in the `source` block to replace it automatically.
 
 ### Using default variable values
 
@@ -147,17 +151,23 @@ export PKR_VAR_app_version="1.0.0"
 packer build .
 ```
 
+> The variable file `prod.pkrvars.hcl` is only an example. Do not commit variable files that contain sensitive values: add `*.pkrvars.hcl` to `.gitignore`.
+
 ## Retrieving the AMI ID
 
-- Get the AMI ID created by Packer:
+- Get the AMI ID created by Packer. Keep the same terminal session until the cleanup, or run the command again:
 
 ```bash
 EXAMPLE_03_AMI_ID=$(aws ec2 describe-images --owners self --filters "Name=name,Values=example-03-django-app-*" --query 'Images | sort_by(@, &CreationDate)[-1].ImageId' --output text)
 ```
 
-## Using the AMI from Terraform (example_03)
+## Using the AMI from Terraform (terraform/example_03)
 
-After successfully creating the AMI with Packer, you can use the AMI ID in your Terraform configurations to launch EC2 instances with the custom image.
+After successfully creating the AMI with Packer, you can use the AMI ID in your Terraform configurations to launch EC2 instances with the custom image. Show the AMI ID to copy it:
+
+```bash
+echo ${EXAMPLE_03_AMI_ID}
+```
 
 - [Change AMI ID in ec2.tf file - terraform/example_03](../../terraform/example_03/ec2.tf#L22)
 
@@ -170,7 +180,7 @@ module "ec2" {
 }
 ```
 
-- [Add user data to start django app container on instance boot in ec2.tf file - terraform/example_03](../../terraform/example_03/ec2.tf#L36)
+- Add user data to start the Django app container on instance boot in the `module "ec2"` block of the [ec2.tf](../../terraform/example_03/ec2.tf) file in terraform/example_03. The image tag must match the `app_version` used to build the AMI:
 
 ```hcl
 module "ec2" {
@@ -184,7 +194,7 @@ module "ec2" {
 }
 ```
 
-- [Allow HTTP on port 8000 from anywhere creating security group rule in network.tf file - terraform/example_03](../../terraform/example_03/network.tf#L67)
+- Allow HTTP on port 8000 from anywhere: add this security group rule at the end of the [network.tf](../../terraform/example_03/network.tf) file in terraform/example_03
 
 ```hcl
 # Allow traffic to port 8000
@@ -199,7 +209,7 @@ module "allow_8000" {
 }
 ```
 
-- Terraform Apply
+- Terraform Apply (the Terraform example also needs the AWS credentials of the container, see its [README](../../terraform/example_03/README.md))
 
 ```bash
 # Navigate to the terraform/example_03 directory
@@ -210,7 +220,11 @@ terraform init
 terraform apply
 ```
 
-- After the EC2 instance is running, you can access the nginx web server by navigating to `http://<EC2_INSTANCE_PUBLIC_IP>:8000` in your web browser.
+- After the EC2 instance is running, get its public IP (the output is a list) and access the Django app by navigating to `http://<EC2_INSTANCE_PUBLIC_IP>:8000` in your web browser:
+
+```bash
+terraform output -json ec2_instance_public_ip
+```
 
 - Terraform Destroy
 
@@ -222,6 +236,8 @@ popd
 ```
 
 ## Cleanup AMI and Snapshot
+
+Run `terraform destroy` first, so no instance uses the AMI. Then deregister the AMI and delete its snapshot:
 
 ```bash
 aws ec2 deregister-image --delete-associated-snapshots --image-id ${EXAMPLE_03_AMI_ID}

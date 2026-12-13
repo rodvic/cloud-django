@@ -15,3 +15,6 @@ __pycache__
 *.tfvars
 .terraform.lock.hcl
 tfplan
+
+# Packer
+*.pkrvars.hcl

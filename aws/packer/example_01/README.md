@@ -6,7 +6,9 @@ This example demonstrates how to build an AWS Ubuntu AMI using Packer.
 
 ## Prerequisites
 
-- Run docker container with Terraform, Packer and AWS CLI builded from aws/packer directory: [docker build and run instructions](../README.md)
+- Run the Docker container with Terraform, Packer and AWS CLI built from the aws/packer directory: [docker build and run instructions](../README.md)
+- AWS credentials passed to the container as environment variables (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`). Without them, `packer build` fails.
+- Costs: Packer launches a temporary `t2.micro` EC2 instance during the build (about 3 minutes in this example), and the resulting AMI keeps an EBS snapshot that is charged until you delete it. With the credit-based Free Tier, both are charged against your credits (accounts created before the change may follow the previous 12-month model). Check your plan and your remaining credit balance in the console, and follow the cleanup section when you finish.
 
 ```bash
 cd example_01
@@ -14,13 +16,50 @@ cd example_01
 
 ## Packer template
 
-A Packer template is a configuration file that defines the image you want to build and how to build it. Packer templates use the Hashicorp Configuration Language (HCL).
+A Packer template is a configuration file that defines the image you want to build and how to build it. Packer templates use the Hashicorp Configuration Language (HCL). This is the template of the example ([ubuntu.pkr.hcl](ubuntu.pkr.hcl)):
+
+```hcl
+packer {
+  required_plugins {
+    amazon = {
+      version = ">= 1.2.8"
+      source  = "github.com/hashicorp/amazon"
+    }
+  }
+}
+
+source "amazon-ebs" "ubuntu" {
+  ami_name      = "example-01-ubuntu"
+  instance_type = "t2.micro"
+  region        = "eu-west-1"
+  source_ami_filter {
+    filters = {
+      name                = "ubuntu/images/*ubuntu-noble-24.04-amd64-server-*"
+      root-device-type    = "ebs"
+      virtualization-type = "hvm"
+    }
+    most_recent = true
+    owners      = ["099720109477"]
+  }
+  ssh_username = "ubuntu"
+  tags = {
+    Environment = "example_01"
+    Name        = "example_01_ubuntu"
+  }
+}
+
+build {
+  sources = ["source.amazon-ebs.ubuntu"]
+}
+```
 
 - The `packer` block contains Packer settings, including specifying a required Packer version.
 
 - The `source` block configures a specific builder plugin, which is then invoked by a build block. Source blocks use builders and communicators to define what kind of virtualization to use, how to launch the image you want to provision, and how to connect to it.
 
 - The `build` block defines what Packer should do with the EC2 instance after it launches.
+
+> The `source_ami_filter` selects the latest official Ubuntu 24.04 image (owner `099720109477` is Canonical). The AMI is created in the `eu-west-1` region.
 
 ## Packer Initialization
 
@@ -58,7 +97,7 @@ packer fmt .
 
 ## Packer Validation
 
-Validate your template. If Packer detects any invalid configuration, Packer will print out the file name, the error type and line number of the invalid configuration. The example configuration provided above is valid, so Packer will return nothing.
+Validate your template. If Packer detects any invalid configuration, Packer will print out the file name, the error type and line number of the invalid configuration. The template above is valid, so Packer will return nothing.
 
 ```bash
 packer validate .
@@ -78,44 +117,52 @@ Build the image with the packer build command. Packer will print output similar 
 packer build .
 ```
 
-- Example output:
+> Packer creates a temporary key pair and a temporary security group that allows SSH (port 22) from `0.0.0.0/0` while the build runs, and deletes both at the end. To restrict it, set `temporary_security_group_source_cidrs` in the `source` block.
+
+- Example output (identifiers and IP addresses are synthetic):
 
 ```bash
-example-01.amazon-ebs.ubuntu: output will be in this color.
+amazon-ebs.ubuntu: output will be in this color.
 
-==> example-01.amazon-ebs.ubuntu: Prevalidating any provided VPC information
-==> example-01.amazon-ebs.ubuntu: Prevalidating AMI Name: example-01-linux-aws
-    example-01.amazon-ebs.ubuntu: Found Image ID: ami-0f27749973e2399b6
-==> example-01.amazon-ebs.ubuntu: Creating temporary keypair: packer_693e9eb1-8204-0b0d-d223-92694fbed11f
-==> example-01.amazon-ebs.ubuntu: Creating temporary security group for this instance: packer_693e9eb4-660c-ed40-3b7e-23f6881587bd
-==> example-01.amazon-ebs.ubuntu: Authorizing access to port 22 from [0.0.0.0/0] in the temporary security groups...
-==> example-01.amazon-ebs.ubuntu: Launching a source AWS instance...
-    example-01.amazon-ebs.ubuntu: Instance ID: i-0912e50b767ed3c12
-==> example-01.amazon-ebs.ubuntu: Waiting for instance (i-0912e50b767ed3c12) to become ready...
-==> example-01.amazon-ebs.ubuntu: Using SSH communicator to connect: 176.34.159.0
-==> example-01.amazon-ebs.ubuntu: Waiting for SSH to become available...
-==> example-01.amazon-ebs.ubuntu: Connected to SSH!
-==> example-01.amazon-ebs.ubuntu: Stopping the source instance...
-    example-01.amazon-ebs.ubuntu: Stopping instance
-==> example-01.amazon-ebs.ubuntu: Waiting for the instance to stop...
-==> example-01.amazon-ebs.ubuntu: Creating AMI example-01-linux-aws from instance i-0912e50b767ed3c12
-==> example-01.amazon-ebs.ubuntu: Attaching run tags to AMI...
-    example-01.amazon-ebs.ubuntu: AMI: ami-002738ad6a4079cf8
-==> example-01.amazon-ebs.ubuntu: Waiting for AMI to become ready...
-==> example-01.amazon-ebs.ubuntu: Skipping Enable AMI deprecation...
-==> example-01.amazon-ebs.ubuntu: Skipping Enable AMI deregistration protection...
-==> example-01.amazon-ebs.ubuntu: Terminating the source AWS instance...
-==> example-01.amazon-ebs.ubuntu: Cleaning up any extra volumes...
-==> example-01.amazon-ebs.ubuntu: No volumes to clean up, skipping
-==> example-01.amazon-ebs.ubuntu: Deleting temporary security group...
-==> example-01.amazon-ebs.ubuntu: Deleting temporary keypair...
-Build 'example-01.amazon-ebs.ubuntu' finished after 4 minutes 10 seconds.
+==> amazon-ebs.ubuntu: Prevalidating any provided VPC information
+==> amazon-ebs.ubuntu: Prevalidating AMI Name: example-01-ubuntu
+    amazon-ebs.ubuntu: Found Image ID: ami-0123456789abcdef1
+==> amazon-ebs.ubuntu: Creating temporary keypair: packer_<id>
+==> amazon-ebs.ubuntu: Creating temporary security group for this instance: packer_<id>
+==> amazon-ebs.ubuntu: Authorizing access to port 22 from [0.0.0.0/0] in the temporary security groups...
+==> amazon-ebs.ubuntu: Launching a source AWS instance...
+    amazon-ebs.ubuntu: Instance ID: i-0123456789abcdef0
+==> amazon-ebs.ubuntu: Waiting for instance (i-0123456789abcdef0) to become ready...
+==> amazon-ebs.ubuntu: Using SSH communicator to connect: 203.0.113.10
+==> amazon-ebs.ubuntu: Waiting for SSH to become available...
+==> amazon-ebs.ubuntu: Connected to SSH!
+==> amazon-ebs.ubuntu: Stopping the source instance...
+    amazon-ebs.ubuntu: Stopping instance
+==> amazon-ebs.ubuntu: Waiting for the instance to stop...
+==> amazon-ebs.ubuntu: Creating AMI example-01-ubuntu from instance i-0123456789abcdef0
+==> amazon-ebs.ubuntu: Attaching run tags to AMI...
+    amazon-ebs.ubuntu: AMI: ami-0123456789abcdef2
+==> amazon-ebs.ubuntu: Waiting for AMI to become ready...
+==> amazon-ebs.ubuntu: Skipping Enable AMI deprecation...
+==> amazon-ebs.ubuntu: Skipping Enable AMI deregistration protection...
+==> amazon-ebs.ubuntu: Adding tags to AMI (ami-0123456789abcdef2)...
+==> amazon-ebs.ubuntu: Tagging snapshot: snap-0123456789abcdef0
+==> amazon-ebs.ubuntu: Creating AMI tags
+    amazon-ebs.ubuntu: Adding tag: "Environment": "example_01"
+    amazon-ebs.ubuntu: Adding tag: "Name": "example_01_ubuntu"
+==> amazon-ebs.ubuntu: Creating snapshot tags
+==> amazon-ebs.ubuntu: Terminating the source AWS instance...
+==> amazon-ebs.ubuntu: Cleaning up any extra volumes...
+==> amazon-ebs.ubuntu: No volumes to clean up, skipping
+==> amazon-ebs.ubuntu: Deleting temporary security group...
+==> amazon-ebs.ubuntu: Deleting temporary keypair...
+Build 'amazon-ebs.ubuntu' finished after 2 minutes 32 seconds.
 
-==> Wait completed after 4 minutes 10 seconds
+==> Wait completed after 2 minutes 32 seconds
 
 ==> Builds finished. The artifacts of successful builds are:
---> example-01.amazon-ebs.ubuntu: AMIs were created:
-eu-west-1: ami-002738ad6a4079cf8
+--> amazon-ebs.ubuntu: AMIs were created:
+eu-west-1: ami-0123456789abcdef2
 ```
 
 ## Managing the Image
@@ -128,7 +175,23 @@ Packer only builds images. It does not attempt to manage them in any way. After 
 aws ec2 describe-images --owners self
 ```
 
+- To show only the main fields:
+
+```bash
+aws ec2 describe-images --owners self --query 'Images[].[ImageId,Name,CreationDate]' --output table
+```
+
 - Example output:
+
+```bash
+----------------------------------------------------------------------------
+|                              DescribeImages                              |
++-----------------------+---------------------+----------------------------+
+|  ami-0123456789abcdef2|  example-01-ubuntu  |  2026-12-13T20:36:42.000Z  |
++-----------------------+---------------------+----------------------------+
+```
+
+- Example output (identifiers are synthetic):
 
 ```bash
 {
@@ -140,9 +203,11 @@ aws ec2 describe-images --owners self
                 {
                     "Ebs": {
                         "DeleteOnTermination": true,
-                        "SnapshotId": "snap-05f12ad6d88ff7380",
+                        "Iops": 3000,
+                        "SnapshotId": "snap-0123456789abcdef0",
                         "VolumeSize": 8,
-                        "VolumeType": "gp2",
+                        "VolumeType": "gp3",
+                        "Throughput": 125,
                         "Encrypted": false
                     },
                     "DeviceName": "/dev/sda1"
@@ -158,22 +223,33 @@ aws ec2 describe-images --owners self
             ],
             "EnaSupport": true,
             "Hypervisor": "xen",
-            "Name": "example-01-linux-aws",
+            "Name": "example-01-ubuntu",
             "RootDeviceName": "/dev/sda1",
             "RootDeviceType": "ebs",
             "SriovNetSupport": "simple",
+            "Tags": [
+                {
+                    "Key": "Name",
+                    "Value": "example_01_ubuntu"
+                },
+                {
+                    "Key": "Environment",
+                    "Value": "example_01"
+                }
+            ],
             "VirtualizationType": "hvm",
             "BootMode": "uefi-preferred",
-            "SourceInstanceId": "i-0912e50b767ed3c12",
+            "ImdsSupport": "v2.0",
+            "SourceInstanceId": "i-0123456789abcdef0",
             "DeregistrationProtection": "disabled",
-            "SourceImageId": "ami-0f27749973e2399b6",
+            "SourceImageId": "ami-0123456789abcdef1",
             "SourceImageRegion": "eu-west-1",
             "FreeTierEligible": true,
-            "ImageId": "ami-002738ad6a4079cf8",
-            "ImageLocation": "985539770271/example-01-linux-aws",
+            "ImageId": "ami-0123456789abcdef2",
+            "ImageLocation": "123456789012/example-01-ubuntu",
             "State": "available",
-            "OwnerId": "985539770271",
-            "CreationDate": "2025-12-14T11:27:57.000Z",
+            "OwnerId": "123456789012",
+            "CreationDate": "2026-12-13T20:36:42.000Z",
             "Public": false,
             "Architecture": "x86_64",
             "ImageType": "machine"
@@ -184,7 +260,7 @@ aws ec2 describe-images --owners self
 
 ## Retrieving the AMI ID
 
-- Get the AMI ID created by Packer:
+- Get the AMI ID created by Packer. Keep the same terminal session until the cleanup, or run the command again:
 
 ```bash
 EXAMPLE_01_AMI_ID=$(aws ec2 describe-images --owners self --filters "Name=name,Values=example-01-ubuntu" --query 'Images | sort_by(@, &CreationDate)[-1].ImageId' --output text)
@@ -219,7 +295,7 @@ aws ec2 deregister-image --delete-associated-snapshots --image-id ${EXAMPLE_01_A
     "Return": true,
     "DeleteSnapshotResults": [
         {
-            "SnapshotId": "snap-05f12ad6d88ff7380",
+            "SnapshotId": "snap-0123456789abcdef0",
             "ReturnCode": "success"
         }
     ]
