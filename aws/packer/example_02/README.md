@@ -83,12 +83,12 @@ After successfully creating the AMI with Packer, you can use the AMI ID in your 
 echo ${EXAMPLE_02_AMI_ID}
 ```
 
-- [Change AMI ID in ec2.tf file - terraform/example_03](../../terraform/example_03/ec2.tf#L22)
+- [Change AMI ID in ec2.tf file - terraform/example_03](../../terraform/example_03/ec2.tf): in the `module "ec2"` block, replace `ami = data.aws_ami.ubuntu.id` (the Ubuntu base image) with the ID of your Packer-built AMI
 
 ```hcl
 module "ec2" {
   source                        = "./modules/ec2_instance"
-  ami                           = "ami-03fd334507439f4d1" # Replace with your Packer-built AMI ID
+  ami                           = "ami-03fd334507439f4d1" # Replaces data.aws_ami.ubuntu.id with your Packer-built AMI ID
 
   # ...
 }

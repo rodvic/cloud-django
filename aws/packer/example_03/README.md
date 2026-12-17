@@ -171,16 +171,37 @@ After successfully creating the AMI with Packer, you can use the AMI ID in your 
 echo ${EXAMPLE_03_AMI_ID}
 ```
 
-- [Change AMI ID in ec2.tf file - terraform/example_03](../../terraform/example_03/ec2.tf#L22)
+- [Change AMI ID in ec2.tf file - terraform/example_03](../../terraform/example_03/ec2.tf): in the `module "ec2"` block, replace `ami = data.aws_ami.ubuntu.id` (the Ubuntu base image) with the ID of your Packer-built AMI
 
 ```hcl
 module "ec2" {
   source                        = "./modules/ec2_instance"
-  ami                           = "ami-03fd334507439f4d1" # Replace with your Packer-built AMI ID
+  ami                           = "ami-03fd334507439f4d1" # Replaces data.aws_ami.ubuntu.id with your Packer-built AMI ID
 
   # ...
 }
 ```
+
+> Pasting the AMI ID works for this example, but it is a hardcoded value that changes with every build. A better practice is to look the AMI up by name with a `data "aws_ami"` source, as the Terraform examples already do for the Ubuntu base image. Use `owners = ["self"]` so that only AMIs from your own account match:
+>
+> ```hcl
+> data "aws_ami" "django_app" {
+>   most_recent = true
+>   owners      = ["self"]
+>
+>   filter {
+>     name   = "name"
+>     values = ["example-03-django-app-*"]
+>   }
+> }
+>
+> module "ec2" {
+>   # ...
+>   ami = data.aws_ami.django_app.id
+> }
+> ```
+>
+> Remember that the image tag in `user_data` must still match the `app_version` of the AMI that the lookup returns.
 
 - Add user data to start the Django app container on instance boot in the `module "ec2"` block of the [ec2.tf](../../terraform/example_03/ec2.tf) file in terraform/example_03. The image tag must match the `app_version` used to build the AMI:
 
