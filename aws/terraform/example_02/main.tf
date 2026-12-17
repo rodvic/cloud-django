@@ -5,16 +5,41 @@ terraform {
       version = "5.99.1"
     }
   }
+  # The backend region is read from AWS_REGION or AWS_DEFAULT_REGION (backends cannot use variables)
   backend "s3" {
     key     = "terraform.tfstate"
-    region  = "eu-west-1"
     encrypt = true
   }
 }
 
 # Configure the AWS Provider
 provider "aws" {
-  region = "eu-west-1"
+  region = var.region
+}
+
+# Variable for the AWS region
+variable "region" {
+  description = "AWS region. If null, the provider uses AWS_REGION or AWS_DEFAULT_REGION. Override with -var or TF_VAR_region"
+  type        = string
+  default     = null
+}
+
+# Availability zones of the selected region
+data "aws_availability_zones" "available" {
+  state = "available"
+
+  # Exclude Local Zones and Wavelength Zones
+  filter {
+    name   = "opt-in-status"
+    values = ["opt-in-not-required"]
+  }
+
+  lifecycle {
+    postcondition {
+      condition     = length(self.names) >= 3
+      error_message = "This example needs a region with at least 3 Availability Zones. Choose another region with AWS_DEFAULT_REGION or -var region=<region>."
+    }
+  }
 }
 
 # Create a VPC
@@ -32,7 +57,7 @@ resource "aws_vpc" "vpc_01" {
 resource "aws_subnet" "subnet_01" {
   vpc_id            = aws_vpc.vpc_01.id
   cidr_block        = "10.2.1.0/24"
-  availability_zone = "eu-west-1a"
+  availability_zone = data.aws_availability_zones.available.names[0]
 
   tags = {
     Environment = "example_02"
@@ -43,7 +68,7 @@ resource "aws_subnet" "subnet_01" {
 resource "aws_subnet" "subnet_02" {
   vpc_id            = aws_vpc.vpc_01.id
   cidr_block        = "10.2.2.0/24"
-  availability_zone = "eu-west-1b"
+  availability_zone = data.aws_availability_zones.available.names[1]
 
   tags = {
     Environment = "example_02"
@@ -54,7 +79,7 @@ resource "aws_subnet" "subnet_02" {
 resource "aws_subnet" "subnet_03" {
   vpc_id            = aws_vpc.vpc_01.id
   cidr_block        = "10.2.3.0/24"
-  availability_zone = "eu-west-1c"
+  availability_zone = data.aws_availability_zones.available.names[2]
 
   tags = {
     Environment = "example_02"

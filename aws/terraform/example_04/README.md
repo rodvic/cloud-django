@@ -10,13 +10,15 @@ This example demonstrates how to create a segmented network architecture with:
 
 ![Infrastructure Diagram](infrastructure.svg)
 
+> The diagram uses `eu-west-1` and its zones as an example. In another region, the resources are created in the first three Availability Zones of that region.
+
 The diagram shows the complete network segmentation architecture including:
 
 - VPC (10.4.0.0/16) with DNS hostnames enabled
 - Internet Gateway with public route table
 - 3 Public Subnets (10.4.1-3.0/24) with Internet access for EC2 instances
 - 3 Private Subnets (10.4.10-12.0/24) isolated from Internet for RDS database
-- EC2 instance (t2.micro) with public IP in public subnet running Docker + Nginx
+- EC2 instance (t3.micro by default) with public IP in public subnet running Docker + Nginx
 - RDS MySQL 8.4 database (db.t3.micro) in private subnets, multi-AZ ready, not publicly accessible
 - MySQL connection from EC2 to RDS (port 3306)
 - S3 bucket with versioning enabled and server-side encryption (AES256)
@@ -28,14 +30,14 @@ The diagram shows the complete network segmentation architecture including:
 
 - **VPC**: 10.4.0.0/16
 - **Public Subnets**:
-  - 10.4.1.0/24 (eu-west-1a)
-  - 10.4.2.0/24 (eu-west-1b)
-  - 10.4.3.0/24 (eu-west-1c)
+  - 10.4.1.0/24 (first availability zone of the region)
+  - 10.4.2.0/24 (second availability zone)
+  - 10.4.3.0/24 (third availability zone)
   - For EC2 instances
 - **Private Subnets**:
-  - 10.4.10.0/24 (eu-west-1a)
-  - 10.4.11.0/24 (eu-west-1b)
-  - 10.4.12.0/24 (eu-west-1c)
+  - 10.4.10.0/24 (first availability zone of the region)
+  - 10.4.11.0/24 (second availability zone)
+  - 10.4.12.0/24 (third availability zone)
   - For RDS (multi-AZ subnet group)
 
 ### Security
@@ -59,6 +61,7 @@ The diagram shows the complete network segmentation architecture including:
 
 - Run the Docker container with Terraform built from the aws/terraform directory: [docker build and run instructions](../README.md)
 - AWS credentials passed to the container as environment variables (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`). Without them, `plan` and `apply` fail.
+- AWS region: Terraform uses the `AWS_DEFAULT_REGION` environment variable that you passed to the container (`export AWS_DEFAULT_REGION=<region>` before starting it, see [AWS Regions](../../README.md#aws-regions)). To use another region only for this example, add `-var region=<region>` to the Terraform commands or set `TF_VAR_region`.
 - Costs: with the credit-based Free Tier, the EC2 instance, its public IPv4 address, the EBS volume, the RDS instance and its storage are charged against your credits (accounts created before the change may follow the previous 12-month model). Check which instance types and services your plan allows and your remaining credit balance in the console. Run `terraform destroy` when you finish.
 
 ```bash

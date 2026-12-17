@@ -8,7 +8,7 @@ This example demonstrates how to create an S3 bucket using Terraform.
 
 - Run the Docker container with Terraform built from the aws/terraform directory: [docker build and run instructions](../README.md)
 - AWS credentials passed to the container as environment variables (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`). Without them, `plan` and `apply` fail.
-- The AWS region is set in `main.tf` (`eu-west-1`).
+- AWS region: Terraform uses the `AWS_DEFAULT_REGION` environment variable that you passed to the container (`export AWS_DEFAULT_REGION=<region>` before starting it, see [AWS Regions](../../README.md#aws-regions)). To use another region only for this example, add `-var region=<region>` to the Terraform commands or set `TF_VAR_region`.
 
 ```bash
 cd example_01

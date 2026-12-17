@@ -8,7 +8,8 @@ This example demonstrates how to build an AWS Ubuntu AMI using Packer.
 
 - Run the Docker container with Terraform, Packer and AWS CLI built from the aws/packer directory: [docker build and run instructions](../README.md)
 - AWS credentials passed to the container as environment variables (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`). Without them, `packer build` fails.
-- Costs: Packer launches a temporary `t2.micro` EC2 instance during the build (about 3 minutes in this example), and the resulting AMI keeps an EBS snapshot that is charged until you delete it. With the credit-based Free Tier, both are charged against your credits (accounts created before the change may follow the previous 12-month model). Check your plan and your remaining credit balance in the console, and follow the cleanup section when you finish.
+- The AWS region is taken from `AWS_REGION` or `AWS_DEFAULT_REGION`, which the container receives from your shell: run `export AWS_DEFAULT_REGION=<region>` before starting it (see [AWS Regions](../../README.md#aws-regions)). If neither is set, the template uses `eu-west-1`. You can also override it with `-var region=<region>`.
+- Costs: Packer launches a temporary `t3.micro` EC2 instance (`t2.micro` is not available in every region, for example `eu-north-1`) during the build (about 3 minutes in this example), and the resulting AMI keeps an EBS snapshot that is charged until you delete it. With the credit-based Free Tier, both are charged against your credits (accounts created before the change may follow the previous 12-month model). Check your plan and your remaining credit balance in the console, and follow the cleanup section when you finish.
 
 ```bash
 cd example_01
@@ -28,10 +29,16 @@ packer {
   }
 }
 
+variable "region" {
+  description = "AWS region. Defaults to AWS_REGION or AWS_DEFAULT_REGION (same priority as the AWS CLI); eu-west-1 if neither is set"
+  type        = string
+  default     = env("AWS_REGION") != "" ? env("AWS_REGION") : (env("AWS_DEFAULT_REGION") != "" ? env("AWS_DEFAULT_REGION") : "eu-west-1")
+}
+
 source "amazon-ebs" "ubuntu" {
   ami_name      = "example-01-ubuntu"
-  instance_type = "t2.micro"
-  region        = "eu-west-1"
+  instance_type = "t3.micro"
+  region        = var.region
   source_ami_filter {
     filters = {
       name                = "ubuntu/images/*ubuntu-noble-24.04-amd64-server-*"
@@ -59,7 +66,7 @@ build {
 
 - The `build` block defines what Packer should do with the EC2 instance after it launches.
 
-> The `source_ami_filter` selects the latest official Ubuntu 24.04 image (owner `099720109477` is Canonical). The AMI is created in the `eu-west-1` region.
+> The `source_ami_filter` selects the latest official Ubuntu 24.04 image (owner `099720109477` is Canonical). The AMI is created in the region of the `region` variable (`AWS_DEFAULT_REGION` by default). The sample outputs in this README were produced in `eu-west-1`.
 
 ## Packer Initialization
 

@@ -35,6 +35,18 @@ docker run -it --rm \
   /bin/bash
 ```
 
+## AWS Region
+
+All examples use the region defined in the `AWS_DEFAULT_REGION` environment variable. Set it on your computer before starting the container (the `docker run` command above passes it in), for example:
+
+```bash
+export AWS_DEFAULT_REGION=eu-north-1
+```
+
+> Some accounts or organizations only allow certain regions (for example, with a service control policy). If you get `AccessDenied` or `explicit deny in a service control policy`, try another region. The examples create three subnets, so the region must have at least three standard Availability Zones (Local Zones are excluded). The availability zones and the Ubuntu AMI are looked up automatically for the selected region, and the EC2 type is `t3.micro` because `t2.micro` is not available in every region (for example `eu-north-1`). `t3.micro` is offered in most regions and zones, but not in every one; if the apply reports that the type is not supported in an Availability Zone, set `-var instance_type=<type>`.
+>
+> To override the region for a single example, pass `-var region=<region>` to `terraform plan` and `terraform apply`, or set `TF_VAR_region`.
+
 ## Examples
 
 This directory contains various examples of using Terraform with AWS. Each example is in its own subdirectory, and you can run the Terraform commands within each subdirectory to manage the respective AWS resources.

@@ -8,7 +8,8 @@ This example demonstrates how to create a custom Ubuntu-based AMI with a Django 
 
 - Run the Docker container with Terraform, Packer and AWS CLI built from the aws/packer directory: [docker build and run instructions](../README.md)
 - AWS credentials passed to the container as environment variables (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`). Without them, `packer build` fails.
-- Costs: Packer launches a temporary `t2.micro` EC2 instance during the build (a few minutes), and the resulting AMI keeps an EBS snapshot that is charged until you delete it. With the credit-based Free Tier, both are charged against your credits (accounts created before the change may follow the previous 12-month model). Check your plan and your remaining credit balance in the console, and follow the cleanup section when you finish.
+- The AWS region is taken from `AWS_REGION` or `AWS_DEFAULT_REGION`, which the container receives from your shell: run `export AWS_DEFAULT_REGION=<region>` before starting it (see [AWS Regions](../../README.md#aws-regions)). If neither is set, the template uses `eu-west-1`. You can also override it with `-var region=<region>`.
+- Costs: Packer launches a temporary `t3.micro` EC2 instance (`t2.micro` is not available in every region, for example `eu-north-1`) during the build (a few minutes), and the resulting AMI keeps an EBS snapshot that is charged until you delete it. With the credit-based Free Tier, both are charged against your credits (accounts created before the change may follow the previous 12-month model). Check your plan and your remaining credit balance in the console, and follow the cleanup section when you finish.
 
 ```bash
 cd example_03
@@ -20,8 +21,9 @@ In this example, we will add a variable to specify `region` and `instance_type` 
 
 ```hcl
 variable "region" {
-  type    = string
-  default = "eu-west-1"
+  description = "AWS region. Defaults to AWS_REGION or AWS_DEFAULT_REGION (same priority as the AWS CLI); eu-west-1 if neither is set"
+  type        = string
+  default     = env("AWS_REGION") != "" ? env("AWS_REGION") : (env("AWS_DEFAULT_REGION") != "" ? env("AWS_DEFAULT_REGION") : "eu-west-1")
 }
 
 # ...
@@ -121,7 +123,7 @@ packer build .
 You can override the default variable values using the `-var` flag:
 
 ```bash
-packer build -var 'region=eu-west-1' -var 'instance_type=t2.micro' -var 'app_version=1.0.0' .
+packer build -var 'region=eu-north-1' -var 'instance_type=t3.micro' -var 'app_version=1.0.0' .
 ```
 
 ### Passing variables via variable file
@@ -129,8 +131,8 @@ packer build -var 'region=eu-west-1' -var 'instance_type=t2.micro' -var 'app_ver
 Create a variable file (e.g., `prod.pkrvars.hcl`):
 
 ```hcl
-region        = "eu-west-1"
-instance_type = "t2.micro"
+region        = "eu-north-1"
+instance_type = "t3.micro"
 app_version   = "1.0.0"
 ```
 
@@ -145,8 +147,8 @@ packer build -var-file="prod.pkrvars.hcl" .
 You can also set variables using environment variables with the `PKR_VAR_` prefix:
 
 ```bash
-export PKR_VAR_region="eu-west-1"
-export PKR_VAR_instance_type="t2.micro"
+export PKR_VAR_region="eu-north-1"
+export PKR_VAR_instance_type="t3.micro"
 export PKR_VAR_app_version="1.0.0"
 packer build .
 ```

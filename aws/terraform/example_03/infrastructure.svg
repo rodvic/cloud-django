@@ -57,7 +57,7 @@
   <rect x="150" y="540" width="250" height="200" fill="#FF9900" stroke="#232F3E" stroke-width="2" rx="4"/>
   <text x="275" y="565" text-anchor="middle" class="white-label">EC2 Instance</text>
   <text x="275" y="590" text-anchor="middle" class="white-small">example_03_ec2_instance</text>
-  <text x="275" y="610" text-anchor="middle" class="white-small">Type: t2.micro</text>
+  <text x="275" y="610" text-anchor="middle" class="white-small">Type: t3.micro</text>
   <text x="275" y="630" text-anchor="middle" class="white-small">AMI: ami-03fd334507439f4d1</text>
   <text x="275" y="650" text-anchor="middle" class="white-small">Key: example_03_ec2_key_pair</text>
   <text x="275" y="670" text-anchor="middle" class="white-small">Public IP: Enabled</text>

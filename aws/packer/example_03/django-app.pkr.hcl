@@ -9,6 +9,7 @@ packer {
 
 # Find the latest Ubuntu 24.04 AMI
 data "amazon-ami" "ubuntu" {
+  region = var.region
   filters = {
     name                = "ubuntu/images/*ubuntu-noble-24.04-amd64-server-*"
     root-device-type    = "ebs"

@@ -1,3 +1,21 @@
+# Availability zones of the selected region
+data "aws_availability_zones" "available" {
+  state = "available"
+
+  # Exclude Local Zones and Wavelength Zones
+  filter {
+    name   = "opt-in-status"
+    values = ["opt-in-not-required"]
+  }
+
+  lifecycle {
+    postcondition {
+      condition     = length(self.names) >= 3
+      error_message = "This example needs a region with at least 3 Availability Zones. Choose another region with AWS_DEFAULT_REGION or -var region=<region>."
+    }
+  }
+}
+
 module "vpc" {
   source               = "./modules/vpc"
   cidr_block           = "10.4.0.0/16"
@@ -15,7 +33,7 @@ module "public_subnets" {
   subnets = {
     public_subnet_01 = {
       cidr_block = "10.4.1.0/24"
-      az         = "eu-west-1a"
+      az         = data.aws_availability_zones.available.names[0]
       tags = {
         Environment = "example_04"
         Name        = "example_04_public_subnet_01"
@@ -24,7 +42,7 @@ module "public_subnets" {
     }
     public_subnet_02 = {
       cidr_block = "10.4.2.0/24"
-      az         = "eu-west-1b"
+      az         = data.aws_availability_zones.available.names[1]
       tags = {
         Environment = "example_04"
         Name        = "example_04_public_subnet_02"
@@ -33,7 +51,7 @@ module "public_subnets" {
     }
     public_subnet_03 = {
       cidr_block = "10.4.3.0/24"
-      az         = "eu-west-1c"
+      az         = data.aws_availability_zones.available.names[2]
       tags = {
         Environment = "example_04"
         Name        = "example_04_public_subnet_03"
@@ -50,7 +68,7 @@ module "private_subnets" {
   subnets = {
     private_subnet_01 = {
       cidr_block = "10.4.10.0/24"
-      az         = "eu-west-1a"
+      az         = data.aws_availability_zones.available.names[0]
       tags = {
         Environment = "example_04"
         Name        = "example_04_private_subnet_01"
@@ -59,7 +77,7 @@ module "private_subnets" {
     }
     private_subnet_02 = {
       cidr_block = "10.4.11.0/24"
-      az         = "eu-west-1b"
+      az         = data.aws_availability_zones.available.names[1]
       tags = {
         Environment = "example_04"
         Name        = "example_04_private_subnet_02"
@@ -68,7 +86,7 @@ module "private_subnets" {
     }
     private_subnet_03 = {
       cidr_block = "10.4.12.0/24"
-      az         = "eu-west-1c"
+      az         = data.aws_availability_zones.available.names[2]
       tags = {
         Environment = "example_04"
         Name        = "example_04_private_subnet_03"

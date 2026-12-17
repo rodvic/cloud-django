@@ -84,7 +84,9 @@ AWS Identity and Access Management (IAM) is a web service that helps you securel
 
 AWS has the concept of a region, which is a physical location around the world where we cluster data centers. We call each group of logical data centers an Availability Zone. Each AWS Region consists of multiple, isolated, and physically separate Availability Zones within a geographic area.
 
-We use `eu-west-1` (Ireland) to configure aws client as `AWS_DEFAULT_REGION`. You can use --region option in the AWS CLI commands to specify another region.
+We use `eu-west-1` (Ireland) by default in the examples to configure the aws client as `AWS_DEFAULT_REGION`. Terraform and Packer examples read the same variable, so you can use another region (for example `eu-north-1`) by exporting it before running them. You can also use the `--region` option in the AWS CLI commands.
+
+> Some accounts or organizations restrict the regions you can use (for example with a service control policy, which returns `explicit deny in a service control policy`). If a region fails with `AccessDenied`, try another one. Command outputs in the guides were produced in `eu-west-1`.
 
 In the AWS Management Console, the region selector is in the upper-right corner of the console.
 

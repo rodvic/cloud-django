@@ -6,21 +6,24 @@ This example demonstrates how to create networking resources such as VPC, subnet
 
 ![Infrastructure Diagram](infrastructure.svg)
 
+> The diagram uses `eu-west-1` and its zones as an example. In another region, the resources are created in the first three Availability Zones of that region.
+
 The diagram shows the complete AWS infrastructure including:
 
 - VPC (10.3.0.0/16) with DNS hostnames enabled
-- Three subnets across different availability zones (eu-west-1a, eu-west-1b, eu-west-1c)
+- Three subnets across the first three availability zones of the selected region
 - Internet Gateway for external connectivity
 - Default Route Table with internet route (0.0.0.0/0 → IGW)
 - Inbound SSH rule (port 22, open to 0.0.0.0/0) added to the default Security Group of the VPC
-- EC2 instance (t2.micro) in subnet_01 with public IP enabled
+- EC2 instance (t3.micro by default) in subnet_01 with public IP enabled
 - RSA key pair for SSH authentication. The private key is saved locally as `ec2_key.pem`
-- AMI `ami-03fd334507439f4d1` (eu-west-1), used with the `ubuntu` user. AMI IDs are region-specific and can be deprecated over time
+- Latest official Ubuntu 24.04 AMI (Canonical) of the selected region, looked up with a `aws_ami` data source and used with the `ubuntu` user. The instance type is the `instance_type` variable (`t3.micro` by default)
 
 ## Prerequisites
 
 - Run the Docker container with Terraform built from the aws/terraform directory: [docker build and run instructions](../README.md)
 - AWS credentials passed to the container as environment variables (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`). Without them, `plan` and `apply` fail.
+- AWS region: Terraform uses the `AWS_DEFAULT_REGION` environment variable that you passed to the container (`export AWS_DEFAULT_REGION=<region>` before starting it, see [AWS Regions](../../README.md#aws-regions)). To use another region only for this example, add `-var region=<region>` to the Terraform commands or set `TF_VAR_region`.
 - Costs: with the credit-based Free Tier, the EC2 instance, its public IPv4 address and its EBS volume are charged against your credits (accounts created before the change may follow the previous 12-month model). Check which instance types your plan allows and your remaining credit balance in the console. Run `terraform destroy` when you finish.
 
 ```bash

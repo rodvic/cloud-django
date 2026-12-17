@@ -1,4 +1,4 @@
-FROM nginx:1.24.0-bullseye
+FROM nginx:1.29.1-bookworm
 
 RUN apt-get update && \
     apt-get install -y --no-install-recommends netcat-traditional python3 default-mysql-client && \

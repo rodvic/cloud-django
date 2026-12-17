@@ -6,10 +6,12 @@ This example demonstrates how to create networking resources such as VPC, subnet
 
 ![Infrastructure Diagram](infrastructure.svg)
 
+> The diagram uses `eu-west-1` and its zones as an example. In another region, the resources are created in the first three Availability Zones of that region.
+
 The diagram shows the complete AWS infrastructure including:
 
 - VPC (10.2.0.0/16) with DNS hostnames enabled
-- Three subnets across different availability zones (eu-west-1a, eu-west-1b, eu-west-1c)
+- Three subnets across the first three availability zones of the selected region
 - Internet Gateway for external connectivity
 - Default Route Table with internet route (0.0.0.0/0 → IGW)
 - S3 bucket for Terraform state storage
@@ -18,6 +20,7 @@ The diagram shows the complete AWS infrastructure including:
 
 - Run the Docker container with Terraform built from the aws/terraform directory: [docker build and run instructions](../README.md)
 - AWS credentials passed to the container as environment variables (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`). Without them, the AWS CLI and Terraform commands fail.
+- AWS region: Terraform uses the `AWS_DEFAULT_REGION` environment variable that you passed to the container (`export AWS_DEFAULT_REGION=<region>` before starting it, see [AWS Regions](../../README.md#aws-regions)). To use another region only for this example, add `-var region=<region>` to the Terraform commands or set `TF_VAR_region`.
 
 ```bash
 cd example_02
@@ -31,8 +34,12 @@ To manage the Terraform state file, you need to create an S3 bucket. This bucket
 
 ```bash
 export S3_BUCKET_NAME="proupsa-example-02-$(date +%Y%m%d%H%M%S)"
-aws s3api create-bucket --bucket ${S3_BUCKET_NAME} --region eu-west-1 --create-bucket-configuration LocationConstraint=eu-west-1
+aws s3api create-bucket --bucket ${S3_BUCKET_NAME} --region ${AWS_DEFAULT_REGION} --create-bucket-configuration LocationConstraint=${AWS_DEFAULT_REGION}
 ```
+
+> In `us-east-1`, remove the `--create-bucket-configuration` option: that region does not accept a `LocationConstraint`.
+>
+> The Terraform S3 backend also reads the region from `AWS_DEFAULT_REGION`, so the state bucket and the resources can be in the same region.
 
 > Keep the same terminal session (or re-export `S3_BUCKET_NAME` with the same value) until the end of the example. It is required by `terraform init` and by the final bucket deletion.
 

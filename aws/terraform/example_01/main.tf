@@ -9,7 +9,14 @@ terraform {
 
 # Configure the AWS Provider
 provider "aws" {
-  region = "eu-west-1"
+  region = var.region
+}
+
+# Variable for the AWS region
+variable "region" {
+  description = "AWS region. If null, the provider uses AWS_REGION or AWS_DEFAULT_REGION. Override with -var or TF_VAR_region"
+  type        = string
+  default     = null
 }
 
 # Variable for S3 bucket name
